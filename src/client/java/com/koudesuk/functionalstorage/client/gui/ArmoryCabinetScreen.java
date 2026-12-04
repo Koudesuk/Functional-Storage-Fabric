@@ -1,5 +1,6 @@
 package com.koudesuk.functionalstorage.client.gui;
 
+import com.koudesuk.functionalstorage.FunctionalStorage;
 import com.koudesuk.functionalstorage.inventory.ArmoryCabinetMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -14,11 +15,13 @@ import net.minecraft.world.entity.player.Inventory;
 /**
  * The armory cabinet's screen, a port of the original's ArmoryCabinetScreen: 8x4 slots, a search box and a
  * scroll bar. The original draws Titanium's background, which Fabric does not have, so this one is the vanilla
- * four row chest with the ninth slot column made room for the scroll bar.
+ * four row chest with the ninth slot column made room for the scroll bar. That panel, scroll bar track included,
+ * is the mod's own texture, so a resource pack retextures the whole screen by replacing it.
  */
 public class ArmoryCabinetScreen extends AbstractContainerScreen<ArmoryCabinetMenu> {
 
-    private static final Identifier CONTAINER_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
+    private static final Identifier CONTAINER_BACKGROUND = Identifier.fromNamespaceAndPath(FunctionalStorage.MOD_ID,
+            "textures/gui/armory_cabinet.png");
     private static final Identifier SCROLLER_SPRITE = Identifier.withDefaultNamespace("container/creative_inventory/scroller");
     private static final Identifier SCROLLER_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/creative_inventory/scroller_disabled");
     private static final int ROWS_HEIGHT = ArmoryCabinetMenu.VISIBLE_ROWS * 18;
@@ -32,7 +35,6 @@ public class ArmoryCabinetScreen extends AbstractContainerScreen<ArmoryCabinetMe
     private static final int THUMB_HEIGHT = 15;
     // 26.1 draws nothing for a color without alpha, so every color here is ARGB
     private static final int LABEL_COLOR = 0xFF404040;
-    private static final int GUI_GREY = 0xFFC6C6C6;
 
     private EditBox searchBox;
     private boolean scrolling;
@@ -72,21 +74,16 @@ public class ArmoryCabinetScreen extends AbstractContainerScreen<ArmoryCabinetMe
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        // The 8 cabinet columns, the scroll bar track where the ninth would be, and the player inventory
         graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, leftPos, topPos, 0, 0, imageWidth,
-                ROWS_HEIGHT + 17, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, leftPos, topPos + ROWS_HEIGHT + 17, 0, 126,
-                imageWidth, 96, 256, 256);
-        // The cabinet has 8 columns: the ninth makes room for the scroll bar
-        int columnX = leftPos + 7 + ArmoryCabinetMenu.COLUMNS * 18;
-        graphics.fill(columnX, topPos + 17, columnX + 18, topPos + 17 + ROWS_HEIGHT, GUI_GREY);
+                imageHeight, 256, 256);
         drawScrollbar(graphics);
     }
 
+    // The track is part of the background texture, only the thumb moves
     private void drawScrollbar(GuiGraphicsExtractor graphics) {
         int barX = leftPos + SCROLLBAR_X;
         int barY = topPos + SCROLLBAR_Y;
-        graphics.fill(barX, barY, barX + SCROLLBAR_WIDTH, barY + ROWS_HEIGHT, 0xFF8B8B8B);
-        graphics.fill(barX + 1, barY + 1, barX + SCROLLBAR_WIDTH - 1, barY + ROWS_HEIGHT - 1, 0xFFCCCCCC);
         int max = menu.getMaxScrollRow();
         int thumbY = max <= 0 ? barY
                 : barY + (int) ((ROWS_HEIGHT - THUMB_HEIGHT) * (menu.getScrollRow() / (float) max));
