@@ -96,16 +96,17 @@ public class DrawerMenu extends AbstractContainerMenu {
             });
         }
 
-        // Player Inventory
+        // Player Inventory, where the original's Titanium background has it (8, 102) and where the slot grid of
+        // textures/gui/background.png is drawn
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 100 + i * 18));
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 102 + i * 18));
             }
         }
 
         // Hotbar
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 158));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 160));
         }
     }
 
