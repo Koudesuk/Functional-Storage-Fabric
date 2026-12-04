@@ -38,7 +38,15 @@ import java.util.Optional;
 
 public class DrawerScreen extends AbstractContainerScreen<DrawerMenu> {
 
-    private static final ResourceLocation TEXTURE = ResourceLocation.parse("textures/gui/container/dispenser.png");
+    // The original draws Titanium's GUI sheet (titanium:textures/gui/background.png), which Fabric does not have.
+    // This is the mod's own sheet in the same layout, so a resource pack retextures the whole screen by replacing it
+    private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(FunctionalStorage.MOD_ID,
+            "textures/gui/background.png");
+    private static final int SHEET_SIZE = 256;
+    // Titanium's DefaultAssetProvider SLOT area
+    private static final int SLOT_U = 1;
+    private static final int SLOT_V = 185;
+    private static final int SLOT_SIZE = 18;
 
     // Priority of the drawer, sent to the server as it is typed (DrawerPriorityPayload)
     private EditBox priorityBox;
@@ -58,21 +66,13 @@ public class DrawerScreen extends AbstractContainerScreen<DrawerMenu> {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
 
-        // Draw background using dispenser.png but extended
-        guiGraphics.blit(TEXTURE, i, j, 0, 0, 176, 83);
-        guiGraphics.blit(TEXTURE, i, j + 83, 0, 83, 176, 17);
-        guiGraphics.blit(TEXTURE, i, j + 100, 0, 83, 176, 83);
-
-        // Fill the gap (83 to 100) with a grey rectangle
-        guiGraphics.fill(i, j + 83, i + 176, j + 100, 0xFFC6C6C6);
+        // The whole panel, player inventory slots included, like Titanium's BasicContainerScreen
+        guiGraphics.blit(BACKGROUND, i, j, 0, 0, this.imageWidth, this.imageHeight, SHEET_SIZE, SHEET_SIZE);
 
         // Render title at top of GUI (centered) - matching Titanium library's approach
         int titleX = i + (this.imageWidth - this.font.width(this.title)) / 2;
         int titleY = j + 6;
         guiGraphics.drawString(this.font, this.title, titleX, titleY, 0x404040, false);
-
-        // Cover the dispenser slots (3x3 grid) with grey background
-        guiGraphics.fill(i + 61, j + 16, i + 61 + 54, j + 16 + 54, 0xFFC6C6C6);
 
         // Draw Drawer Face Background
         if (this.menu.getTile() instanceof DrawerTile tile) {
@@ -125,11 +125,9 @@ public class DrawerScreen extends AbstractContainerScreen<DrawerMenu> {
         }
     }
 
+    // The slot frame sits one pixel up and left of the slot, as Titanium's SlotsScreenAddon draws it
     private void drawSlotBackground(GuiGraphics guiGraphics, int x, int y) {
-        guiGraphics.fill(x, y, x + 18, y + 18, 0xFF8B8B8B);
-        guiGraphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF373737);
-        guiGraphics.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
-        guiGraphics.blit(TEXTURE, x - 1, y - 1, 61, 16, 18, 18);
+        guiGraphics.blit(BACKGROUND, x - 1, y - 1, SLOT_U, SLOT_V, SLOT_SIZE, SLOT_SIZE, SHEET_SIZE, SHEET_SIZE);
     }
 
     @Override
