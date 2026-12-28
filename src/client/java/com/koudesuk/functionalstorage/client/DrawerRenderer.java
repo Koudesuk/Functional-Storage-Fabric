@@ -135,6 +135,11 @@ public class DrawerRenderer<T extends DrawerTile> implements BlockEntityRenderer
     public static void renderUpgrades(PoseStack poseStack, SubmitNodeCollector collector, int light,
             int overlay, ControllableDrawerTile<?> tile) {
         float scale = 0.0625f;
+        // Shaders with TAA can draw block entities up to about a pixel off the drawer's own model, more
+        // than the gap below. Lift the icons by 1-2 screen pixels: the pose is camera relative.
+        float distance = poseStack.last().pose().getTranslation(new Vector3f()).length();
+        poseStack.pushPose();
+        poseStack.translate(0, 0, distance / 512F);
         if (tile.getDrawerOptions().isActive(ConfigurationToolItem.ConfigurationAction.TOGGLE_UPGRADES)) {
             poseStack.pushPose();
             poseStack.translate(0.031, 0.031f, 0.472 / 16D);
@@ -163,6 +168,7 @@ public class DrawerRenderer<T extends DrawerTile> implements BlockEntityRenderer
             itemState.submit(poseStack, collector, light, overlay, 0);
             poseStack.popPose();
         }
+        poseStack.popPose();
     }
 
     public static void renderIndicator(PoseStack poseStack, SubmitNodeCollector collector, int light, float progress,
